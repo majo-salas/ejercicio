@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RECOMP — Ciclo 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0a0a;--surface:#141414;--surface-2:#1c1c1c;--border:#262626;--text:#ffffff;--text-dim:#d4d4d4;--text-faint:#999999;--accent:#ff5722;--accent-glow:rgba(255,87,34,0.15);--success:#4ade80;--warning:#fbbf24}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.4}
+body{background-image:radial-gradient(circle at 20% 0%,rgba(255,87,34,0.08) 0%,transparent 40%);padding-bottom:120px}
+.header{padding:20px 16px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,10,0.95);backdrop-filter:blur(20px);z-index:50}
+.brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.brand-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.04em;line-height:1}
+.brand-title span{color:var(--accent)}
+.brand-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em}
+.week-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.week-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:10px 4px;border-radius:8px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:0.05em;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:2px}
+.week-btn .lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-faint);letter-spacing:0.1em}
+.week-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.week-btn.active .lbl{color:rgba(0,0,0,0.6)}
+.week-info{padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.wi-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.wi-tag{font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--accent-glow);color:var(--accent);padding:3px 8px;border-radius:4px;letter-spacing:0.1em;text-transform:uppercase;font-weight:700}
+.wi-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.03em}
+.wi-desc{font-size:12px;color:var(--text-dim);line-height:1.5}
+.day-tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:132px;z-index:40}
+.day-tab{background:transparent;border:none;color:var(--text-dim);padding:12px 4px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:0.04em;position:relative;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap}
+.day-tab .dn{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-faint);display:block;margin-bottom:2px}
+.day-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.day-tab.active .dn{color:var(--accent)}
+.day-tab.opt-tab{color:var(--text-faint)}
+.day-tab.opt-tab.active{color:var(--warning);border-bottom-color:var(--warning)}
+.day-tab .dd{position:absolute;top:8px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--success);opacity:0;transition:opacity 0.2s}
+.day-tab.completed .dd{opacity:1}
+.day-header{padding:20px 16px 10px}
+.day-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.03em;line-height:1}
+.day-focus{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-top:4px;font-family:'JetBrains Mono',monospace}
+.opt-badge{display:inline-block;background:rgba(251,191,36,0.15);color:var(--warning);font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;letter-spacing:0.1em;margin-top:6px}
+.exercises{padding:0 12px;display:flex;flex-direction:column;gap:10px}
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s}
+.exercise.all-done{border-color:var(--success)}
+.exercise.custom-ex{border-style:dashed;border-color:#444}
+.ex-hdr{padding:14px 14px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ex-name{font-weight:600;font-size:15px;color:var(--text);line-height:1.3}
+.ex-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:4px;letter-spacing:0.05em}
+.ex-prog{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);font-weight:700;white-space:nowrap;padding-top:2px}
+.ex-prog.done{color:var(--success)}
+.ex-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.vbtn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,0,0,0.1);color:#ff6666;border:1px solid rgba(255,0,0,0.25);padding:4px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;font-weight:700}
+.atbtn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,87,34,0.1);color:var(--accent);border:1px solid rgba(255,87,34,0.3);padding:4px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:700;transition:all 0.15s}
+.atbtn.open{background:var(--accent);color:#000;border-color:var(--accent)}
+.delbtn{display:inline-flex;align-items:center;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.25);padding:4px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:700}
+.art-c{overflow:hidden;transition:max-height 0.35s ease,opacity 0.25s ease;max-height:0;opacity:0}
+.art-c.open{max-height:260px;opacity:1}
+.art-f{margin:0 14px 14px;background:var(--surface-2);border-radius:10px;padding:14px;display:flex;justify-content:center;align-items:center;border:1px solid var(--border)}
+.art-f svg{width:100%;max-width:260px;height:auto;max-height:170px}
+.sets{padding:0 14px 14px;display:flex;flex-direction:column;gap:6px}
+.set-row{display:grid;grid-template-columns:32px 1fr 1fr 44px;gap:8px;align-items:center;background:var(--surface-2);padding:8px;border-radius:8px}
+.snum{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);text-align:center;font-weight:700}
+.siw{position:relative}
+.siw label{position:absolute;top:-8px;left:8px;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text-faint);letter-spacing:0.1em;text-transform:uppercase;background:var(--surface-2);padding:0 4px}
+.si{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:14px;text-align:center;font-weight:700;-moz-appearance:textfield}
+.si::-webkit-outer-spin-button,.si::-webkit-inner-spin-button{-webkit-appearance:none}
+.si:focus{outline:none;border-color:var(--accent);background:rgba(255,87,34,0.05)}
+.si::placeholder{color:var(--text-faint);font-weight:400}
+.ck{width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;font-size:18px}
+.ck:active{transform:scale(0.92)}
+.ck.checked{background:var(--success);border-color:var(--success);color:#000}
+.add-ex-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:transparent;border:1px dashed #333;border-radius:12px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.add-ex-btn:active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+.rest-timer{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--accent);color:#000;padding:14px 28px;border-radius:100px;font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.05em;box-shadow:0 8px 32px rgba(255,87,34,0.4);z-index:100;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);display:flex;align-items:center;gap:12px;cursor:pointer}
+.rest-timer.visible{transform:translateX(-50%) translateY(0)}
+.toolbar{padding:16px;display:flex;gap:8px}
+.tool-btn{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:10px;border-radius:8px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase}
+.tool-btn.danger{color:#ef4444}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal.visible{display:flex}
+.mc{background:var(--surface);border-top-left-radius:20px;border-top-right-radius:20px;width:100%;max-width:600px;padding:24px 20px 32px;border-top:1px solid var(--border);max-height:85vh;overflow-y:auto}
+.mt{font-family:'Bebas Neue',sans-serif;font-size:24px;margin-bottom:16px;letter-spacing:0.03em}
+.mdesc{font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:12px}
+.mact{display:flex;gap:8px;margin-top:20px}
+.mbtn{flex:1;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.05em;cursor:pointer}
+.mbtn.primary{background:var(--accent);border-color:var(--accent);color:#000}
+.mbtn.danger{background:#ef4444;border-color:#ef4444;color:#fff}
+.fg{margin-bottom:14px}
+.fl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:6px}
+.fi{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-family:'Inter',sans-serif;font-size:15px}
+.fi:focus{outline:none;border-color:var(--accent)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hr-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:11px}
+.hr-row:last-child{border-bottom:none}
+.hr-w{color:var(--text-dim)}
+.hr-v{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand">
+    <div class="brand-title">RE<span>COMP</span> <span style="font-size:18px;color:var(--text-faint)">C2</span></div>
+    <div class="brand-meta" id="dateLabel">-</div>
+  </div>
+  <div class="week-selector" id="weekSelector"></div>
+</header>
+<div class="week-info" id="weekInfo"></div>
+<div class="day-tabs" id="dayTabs"></div>
+<div class="day-header" id="dayHeader"></div>
+<div class="exercises" id="exercises"></div>
+<div class="toolbar">
+  <button class="tool-btn" onclick="showInfo()">INFO</button>
+  <button class="tool-btn" onclick="showProgress()">PROGRESO</button>
+  <button class="tool-btn danger" onclick="confirmReset()">RESET</button>
+</div>
+<div class="rest-timer" id="restTimer" onclick="cancelRest()">
+  <span>DESCANSO</span><span id="restTime">1:00</span>
+</div>
+<div class="modal" id="modal"><div class="mc" id="mc"></div></div>
+<script>
+// ART
+const ART={
+bench:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="100" x2="200" y2="100"/><line x1="60" y1="100" x2="60" y2="128"/><line x1="180" y1="100" x2="180" y2="128"/><line x1="55" y1="92" x2="135" y2="92"/><circle cx="145" cy="92" r="8" fill="#fff"/><line x1="55" y1="92" x2="42" y2="108"/><line x1="100" y1="92" x2="68" y2="60"/><line x1="115" y1="92" x2="148" y2="60"/><rect x="55" y="52" width="20" height="14" rx="2" fill="#fff"/><rect x="140" y="52" width="20" height="14" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5"><line x1="210" y1="60" x2="210" y2="92"/><polyline points="205,65 210,60 215,65" fill="none"/><polyline points="205,87 210,92 215,87" fill="none"/></g></svg>`,
+incline:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="115" x2="180" y2="65"/><line x1="60" y1="113" x2="60" y2="128"/><line x1="170" y1="73" x2="170" y2="128"/><line x1="65" y1="107" x2="155" y2="60"/><circle cx="165" cy="55" r="8" fill="#fff"/><line x1="115" y1="83" x2="95" y2="55"/><line x1="125" y1="78" x2="105" y2="50"/><rect x="88" y="45" width="20" height="14" rx="2" fill="#fff"/><line x1="65" y1="107" x2="50" y2="125"/><g stroke="#ff5722" stroke-width="2.5"><line x1="200" y1="40" x2="200" y2="75"/><polyline points="195,45 200,40 205,45" fill="none"/><polyline points="195,70 200,75 205,70" fill="none"/></g></svg>`,
+cable_fly:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="110" x2="30" y2="70"/><line x1="210" y1="110" x2="210" y2="70"/><rect x="22" y="105" width="16" height="10" fill="#fff"/><rect x="202" y="105" width="16" height="10" fill="#fff"/><circle cx="120" cy="55" r="9" fill="#fff"/><line x1="120" y1="64" x2="120" y2="105"/><line x1="120" y1="105" x2="108" y2="128"/><line x1="120" y1="105" x2="132" y2="128"/><line x1="120" y1="72" x2="80" y2="65"/><line x1="120" y1="72" x2="160" y2="65"/><line x1="80" y1="65" x2="32" y2="108"/><line x1="160" y1="65" x2="208" y2="108"/><g stroke="#ff5722" stroke-width="2.5"><polyline points="90,50 105,60 90,70" fill="none"/><polyline points="150,50 135,60 150,70" fill="none"/></g></svg>`,
+arnold:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="105" cy="42" r="9" fill="#fff"/><line x1="105" y1="51" x2="105" y2="75"/><line x1="105" y1="58" x2="80" y2="48"/><line x1="80" y1="48" x2="75" y2="35"/><line x1="105" y1="58" x2="130" y2="48"/><line x1="130" y1="48" x2="135" y2="35"/><circle cx="72" cy="30" r="6" fill="#fff"/><circle cx="138" cy="30" r="6" fill="#fff"/><line x1="105" y1="75" x2="90" y2="100"/><line x1="105" y1="75" x2="120" y2="100"/><line x1="90" y1="100" x2="85" y2="128"/><line x1="120" y1="100" x2="125" y2="128"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 180 80 Q 195 50 210 30"/><polyline points="205,32 210,30 211,35"/></g></svg>`,
+cable_lat:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="20" x2="30" y2="120"/><rect x="22" y="60" width="16" height="10" fill="#fff"/><circle cx="120" cy="35" r="9" fill="#fff"/><line x1="120" y1="44" x2="120" y2="95"/><line x1="120" y1="95" x2="108" y2="128"/><line x1="120" y1="95" x2="132" y2="128"/><line x1="120" y1="55" x2="175" y2="55"/><rect x="172" y="48" width="18" height="14" rx="2" fill="#fff"/><line x1="120" y1="55" x2="85" y2="65"/><line x1="85" y1="65" x2="32" y2="65"/><g stroke="#ff5722" stroke-width="2.5"><polyline points="185,70 175,55 185,40" fill="none"/></g></svg>`,
+tri_overhead:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="110" cy="35" r="9" fill="#fff"/><line x1="110" y1="44" x2="110" y2="95"/><line x1="110" y1="95" x2="98" y2="125"/><line x1="110" y1="95" x2="122" y2="125"/><line x1="110" y1="50" x2="130" y2="45"/><line x1="130" y1="45" x2="145" y2="30"/><line x1="110" y1="50" x2="125" y2="65"/><line x1="125" y1="65" x2="140" y2="55"/><rect x="137" y="45" width="18" height="18" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5"><line x1="175" y1="30" x2="175" y2="65"/><polyline points="170,35 175,30 180,35" fill="none"/></g></svg>`,
+pulldown:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="155" y1="15" x2="155" y2="50"/><rect x="145" y="10" width="20" height="10" fill="#fff"/><line x1="135" y1="50" x2="175" y2="50"/><circle cx="115" cy="65" r="9" fill="#fff"/><line x1="115" y1="74" x2="115" y2="100"/><line x1="100" y1="105" x2="130" y2="105"/><line x1="100" y1="105" x2="100" y2="125"/><line x1="130" y1="105" x2="130" y2="125"/><line x1="115" y1="78" x2="130" y2="50"/><line x1="115" y1="78" x2="150" y2="52"/><g stroke="#ff5722" stroke-width="2.5"><line x1="195" y1="40" x2="195" y2="80"/><polyline points="190,75 195,80 200,75" fill="none"/></g></svg>`,
+incline_row:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="115" x2="180" y2="65"/><line x1="60" y1="113" x2="60" y2="128"/><line x1="170" y1="73" x2="170" y2="128"/><circle cx="90" cy="65" r="8" fill="#fff"/><line x1="90" y1="73" x2="100" y2="95"/><line x1="98" y1="68" x2="120" y2="55"/><line x1="100" y1="72" x2="125" y2="60"/><rect x="118" y="50" width="20" height="14" rx="2" fill="#fff"/><line x1="100" y1="95" x2="100" y2="115"/><g stroke="#ff5722" stroke-width="2.5"><line x1="180" y1="85" x2="180" y2="55"/><polyline points="175,60 180,55 185,60" fill="none"/></g></svg>`,
+cable_row1:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="20" x2="30" y2="120"/><rect x="22" y="55" width="16" height="10" fill="#fff"/><circle cx="140" cy="55" r="9" fill="#fff"/><line x1="140" y1="64" x2="130" y2="95"/><line x1="130" y1="95" x2="80" y2="95"/><line x1="80" y1="95" x2="80" y2="120"/><line x1="135" y1="65" x2="100" y2="70"/><line x1="100" y1="70" x2="32" y2="60"/><g stroke="#ff5722" stroke-width="2.5"><line x1="190" y1="75" x2="160" y2="65"/><polyline points="165,60 160,65 163,70" fill="none"/></g></svg>`,
+pullover_c:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="100" x2="200" y2="100"/><line x1="80" y1="100" x2="80" y2="125"/><line x1="160" y1="100" x2="160" y2="125"/><circle cx="80" cy="87" r="8" fill="#fff"/><line x1="195" y1="20" x2="195" y2="55"/><rect x="185" y="15" width="20" height="10" fill="#fff"/><line x1="115" y1="87" x2="155" y2="50"/><line x1="125" y1="87" x2="165" y2="52"/><line x1="155" y1="50" x2="188" y2="55"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 50 55 Q 80 45 100 80"/><polyline points="95,75 100,80 96,85"/></g></svg>`,
+cable_curl:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="20" x2="30" y2="130"/><rect x="22" y="115" width="16" height="10" fill="#fff"/><circle cx="120" cy="35" r="9" fill="#fff"/><line x1="120" y1="44" x2="120" y2="100"/><line x1="120" y1="100" x2="108" y2="128"/><line x1="120" y1="100" x2="132" y2="128"/><line x1="105" y1="55" x2="80" y2="75"/><line x1="80" y1="75" x2="75" y2="60"/><rect x="68" y="55" width="16" height="12" rx="2" fill="#fff"/><line x1="75" y1="60" x2="32" y2="120"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 195 95 Q 205 75 200 55"/><polyline points="195,60 200,55 205,60"/></g></svg>`,
+incline_curl:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="60" y1="125" x2="170" y2="60"/><line x1="70" y1="123" x2="70" y2="128"/><line x1="160" y1="68" x2="160" y2="128"/><circle cx="100" cy="70" r="8" fill="#fff"/><line x1="100" y1="78" x2="110" y2="100"/><line x1="95" y1="75" x2="75" y2="60"/><line x1="75" y1="60" x2="80" y2="45"/><rect x="74" y="38" width="16" height="12" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 195 90 Q 205 70 195 50"/><polyline points="190,55 195,50 200,55"/></g></svg>`,
+smith_squat:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="15" x2="30" y2="130"/><line x1="210" y1="15" x2="210" y2="130"/><line x1="30" y1="45" x2="210" y2="45"/><circle cx="120" cy="65" r="9" fill="#fff"/><line x1="120" y1="74" x2="120" y2="100"/><line x1="120" y1="100" x2="105" y2="128"/><line x1="120" y1="100" x2="135" y2="128"/><line x1="105" y1="68" x2="90" y2="48"/><line x1="135" y1="68" x2="150" y2="48"/><g stroke="#ff5722" stroke-width="2.5"><line x1="175" y1="60" x2="175" y2="100"/><polyline points="170,65 175,60 180,65" fill="none"/><polyline points="170,95 175,100 180,95" fill="none"/></g></svg>`,
+rdl1:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="40" r="9" fill="#fff"/><line x1="88" y1="45" x2="130" y2="80"/><line x1="130" y1="80" x2="130" y2="115"/><line x1="130" y1="115" x2="145" y2="128"/><line x1="90" y1="50" x2="110" y2="80"/><line x1="110" y1="80" x2="85" y2="90"/><line x1="60" y1="90" x2="160" y2="90"/><rect x="53" y="78" width="14" height="22" rx="2" fill="#fff"/><rect x="155" y="78" width="14" height="22" rx="2" fill="#fff"/><line x1="130" y1="80" x2="170" y2="65"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 200 90 Q 210 60 200 30"/><polyline points="195,35 200,30 205,35"/></g></svg>`,
+leg_press:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="110" x2="120" y2="110"/><line x1="120" y1="110" x2="130" y2="65"/><line x1="130" y1="65" x2="180" y2="40"/><line x1="120" y1="105" x2="60" y2="105"/><circle cx="55" cy="100" r="9" fill="#fff"/><line x1="55" y1="100" x2="80" y2="80"/><line x1="80" y1="80" x2="115" y2="68"/><g stroke="#ff5722" stroke-width="2.5"><line x1="155" y1="80" x2="185" y2="55"/><polyline points="180,53 185,55 184,60" fill="none"/></g></svg>`,
+leg_curl_s:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="80" x2="140" y2="80"/><line x1="45" y1="80" x2="45" y2="125"/><line x1="135" y1="80" x2="135" y2="125"/><line x1="50" y1="35" x2="50" y2="75"/><line x1="50" y1="35" x2="135" y2="35"/><circle cx="80" cy="55" r="9" fill="#fff"/><line x1="80" y1="64" x2="120" y2="80"/><line x1="120" y1="80" x2="175" y2="110"/><line x1="175" y1="110" x2="200" y2="100"/><rect x="195" y="93" width="14" height="14" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 210 90 Q 220 75 210 55"/><polyline points="205,60 210,55 215,60"/></g></svg>`,
+bulgarian:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="170" y1="15" x2="170" y2="130"/><line x1="200" y1="15" x2="200" y2="130"/><line x1="170" y1="45" x2="200" y2="45"/><circle cx="100" cy="35" r="9" fill="#fff"/><line x1="100" y1="44" x2="100" y2="80"/><line x1="100" y1="80" x2="85" y2="100"/><line x1="85" y1="100" x2="95" y2="128"/><line x1="100" y1="80" x2="155" y2="95"/><line x1="155" y1="95" x2="170" y2="47"/><line x1="85" y1="50" x2="70" y2="65"/><line x1="70" y1="65" x2="80" y2="90"/><g stroke="#ff5722" stroke-width="2.5"><line x1="40" y1="75" x2="40" y2="115"/><polyline points="35,80 40,75 45,80" fill="none"/><polyline points="35,110 40,115 45,110" fill="none"/></g></svg>`,
+hip_thrust:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="80" x2="110" y2="80"/><line x1="50" y1="80" x2="50" y2="105"/><line x1="100" y1="80" x2="100" y2="105"/><circle cx="55" cy="65" r="8" fill="#fff"/><line x1="62" y1="68" x2="160" y2="80"/><line x1="160" y1="80" x2="180" y2="125"/><line x1="160" y1="80" x2="195" y2="115"/><line x1="115" y1="78" x2="115" y2="40"/><line x1="135" y1="80" x2="135" y2="40"/><line x1="90" y1="42" x2="160" y2="42"/><rect x="83" y="34" width="12" height="16" rx="2" fill="#fff"/><rect x="155" y="34" width="12" height="16" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5"><line x1="210" y1="90" x2="210" y2="50"/><polyline points="205,55 210,50 215,55" fill="none"/></g></svg>`,
+hip_smith:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="15" x2="20" y2="130"/><line x1="50" y1="15" x2="50" y2="130"/><line x1="20" y1="48" x2="50" y2="48"/><line x1="55" y1="80" x2="110" y2="80"/><line x1="65" y1="80" x2="65" y2="105"/><line x1="100" y1="80" x2="100" y2="105"/><circle cx="65" cy="65" r="8" fill="#fff"/><line x1="72" y1="68" x2="160" y2="78"/><line x1="160" y1="78" x2="180" y2="125"/><line x1="160" y1="78" x2="195" y2="115"/><line x1="115" y1="76" x2="115" y2="50"/><line x1="130" y1="78" x2="130" y2="50"/><line x1="100" y1="50" x2="155" y2="50"/><g stroke="#ff5722" stroke-width="2.5"><line x1="210" y1="90" x2="210" y2="50"/><polyline points="205,55 210,50 215,55" fill="none"/></g></svg>`,
+calf:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="120" cy="30" r="9" fill="#fff"/><line x1="120" y1="39" x2="120" y2="95"/><line x1="120" y1="95" x2="105" y2="115"/><line x1="120" y1="95" x2="135" y2="115"/><line x1="105" y1="115" x2="115" y2="120"/><line x1="135" y1="115" x2="125" y2="120"/><line x1="80" y1="125" x2="160" y2="125"/><g stroke="#ff5722" stroke-width="2.5"><line x1="200" y1="100" x2="200" y2="60"/><polyline points="195,65 200,60 205,65" fill="none"/></g></svg>`,
+abductor:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="60" y1="50" x2="180" y2="50"/><line x1="60" y1="50" x2="60" y2="120"/><line x1="180" y1="50" x2="180" y2="120"/><line x1="50" y1="80" x2="190" y2="80"/><circle cx="120" cy="65" r="9" fill="#fff"/><line x1="120" y1="74" x2="120" y2="80"/><line x1="95" y1="80" x2="70" y2="110"/><line x1="145" y1="80" x2="170" y2="110"/><rect x="62" y="105" width="18" height="14" rx="2" fill="#fff"/><rect x="160" y="105" width="18" height="14" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5"><line x1="90" y1="95" x2="70" y2="108"/><polyline points="68,103 70,108 75,106" fill="none"/><line x1="150" y1="95" x2="170" y2="108"/><polyline points="165,103 170,108 172,103" fill="none"/></g></svg>`,
+face_pulls:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="190" y1="20" x2="190" y2="50"/><rect x="180" y="15" width="20" height="10" fill="#fff"/><circle cx="100" cy="45" r="9" fill="#fff"/><line x1="100" y1="54" x2="100" y2="100"/><line x1="100" y1="100" x2="88" y2="128"/><line x1="100" y1="100" x2="112" y2="128"/><line x1="105" y1="38" x2="155" y2="55"/><line x1="105" y1="52" x2="155" y2="58"/><line x1="155" y1="55" x2="190" y2="50"/><g stroke="#ff5722" stroke-width="2.5"><line x1="180" y1="80" x2="130" y2="55"/><polyline points="135,50 130,55 132,60" fill="none"/></g></svg>`,
+upright_row:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="90" x2="40" y2="50"/><rect x="32" y="45" width="16" height="10" fill="#fff"/><circle cx="120" cy="35" r="9" fill="#fff"/><line x1="120" y1="44" x2="120" y2="100"/><line x1="120" y1="100" x2="108" y2="128"/><line x1="120" y1="100" x2="132" y2="128"/><line x1="120" y1="60" x2="90" y2="65"/><line x1="90" y1="65" x2="42" y2="60"/><line x1="120" y1="60" x2="150" y2="55"/><rect x="148" y="48" width="20" height="14" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5"><line x1="200" y1="80" x2="200" y2="50"/><polyline points="195,55 200,50 205,55" fill="none"/></g></svg>`,
+smith_lunge:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="30" y1="15" x2="30" y2="130"/><line x1="60" y1="15" x2="60" y2="130"/><line x1="30" y1="45" x2="60" y2="45"/><circle cx="110" cy="35" r="9" fill="#fff"/><line x1="110" y1="44" x2="110" y2="75"/><line x1="95" y1="48" x2="80" y2="50"/><line x1="80" y1="50" x2="80" y2="47"/><line x1="110" y1="75" x2="80" y2="100"/><line x1="80" y1="100" x2="90" y2="128"/><line x1="110" y1="75" x2="165" y2="100"/><line x1="165" y1="100" x2="165" y2="128"/><g stroke="#ff5722" stroke-width="2.5"><line x1="200" y1="55" x2="200" y2="100"/><polyline points="195,60 200,55 205,60" fill="none"/><polyline points="195,95 200,100 205,95" fill="none"/></g></svg>`,
+rdl:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="35" r="9" fill="#fff"/><line x1="105" y1="42" x2="140" y2="78"/><line x1="140" y1="78" x2="140" y2="105"/><line x1="140" y1="105" x2="130" y2="128"/><line x1="140" y1="105" x2="155" y2="128"/><line x1="115" y1="50" x2="135" y2="80"/><line x1="135" y1="80" x2="100" y2="90"/><line x1="65" y1="90" x2="170" y2="90"/><rect x="58" y="78" width="14" height="22" rx="2" fill="#fff"/><rect x="165" y="78" width="14" height="22" rx="2" fill="#fff"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 200 90 Q 210 60 200 30"/><polyline points="195,35 200,30 205,35"/></g></svg>`,
+plank:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="65" cy="65" r="9" fill="#fff"/><line x1="72" y1="68" x2="190" y2="80"/><line x1="80" y1="71" x2="60" y2="95"/><line x1="60" y1="95" x2="65" y2="115"/><line x1="190" y1="80" x2="180" y2="115"/><line x1="180" y1="115" x2="200" y2="115"/><line x1="40" y1="120" x2="210" y2="120"/></svg>`,
+ab_cable:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="195" y1="20" x2="195" y2="60"/><rect x="185" y="15" width="20" height="10" fill="#fff"/><circle cx="120" cy="65" r="9" fill="#fff"/><line x1="120" y1="74" x2="120" y2="100"/><line x1="120" y1="100" x2="105" y2="128"/><line x1="120" y1="100" x2="135" y2="128"/><line x1="115" y1="60" x2="140" y2="50"/><line x1="140" y1="50" x2="190" y2="58"/><g stroke="#ff5722" stroke-width="2.5" fill="none"><path d="M 115 55 Q 120 70 120 80"/><polyline points="118,75 120,80 123,75"/></g></svg>`,
+def:`<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="120" cy="40" r="10" fill="#fff"/><line x1="120" y1="50" x2="120" y2="95"/><line x1="120" y1="95" x2="105" y2="125"/><line x1="120" y1="95" x2="135" y2="125"/><line x1="120" y1="60" x2="100" y2="85"/><line x1="120" y1="60" x2="140" y2="85"/></svg>`
+};
+
+function getArtKey(n){
+  n=n.toLowerCase();
+  if(n.includes('press con mancuernas')&&(n.includes('plano')||n.includes('banco'))) return 'bench';
+  if(n.includes('press inclinado')) return 'incline';
+  if(n.includes('cable cruce')||n.includes('cruce')) return 'cable_fly';
+  if(n.includes('arnold')) return 'arnold';
+  if(n.includes('elevaciones laterales en cable')||n.includes('lateral en cable')) return 'cable_lat';
+  if(n.includes('tríceps sobre cabeza')||n.includes('triceps sobre cabeza')) return 'tri_overhead';
+  if(n.includes('jalón')||n.includes('jalon')) return 'pulldown';
+  if(n.includes('remo en banco inclinado')) return 'incline_row';
+  if(n.includes('remo en polea baja a una mano')) return 'cable_row1';
+  if(n.includes('pullover en polea')) return 'pullover_c';
+  if(n.includes('curl en cable')) return 'cable_curl';
+  if(n.includes('curl inclinado')) return 'incline_curl';
+  if(n.includes('sentadilla en smith')||n.includes('sentadilla búlgara en smith')||n.includes('bulgara en smith')) return 'bulgarian';
+  if(n.includes('búlgara')||n.includes('bulgara')) return 'bulgarian';
+  if(n.includes('sentadilla')) return 'smith_squat';
+  if(n.includes('peso muerto rumano a una pierna')) return 'rdl1';
+  if(n.includes('peso muerto rumano')) return 'rdl';
+  if(n.includes('prensa con un solo pie')||n.includes('prensa con pies altos')||n.includes('prensa')) return 'leg_press';
+  if(n.includes('curl femoral')) return 'leg_curl_s';
+  if(n.includes('hip thrust en smith')) return 'hip_smith';
+  if(n.includes('hip thrust')) return 'hip_thrust';
+  if(n.includes('gemelos')) return 'calf';
+  if(n.includes('abductor')) return 'abductor';
+  if(n.includes('face pull')) return 'face_pulls';
+  if(n.includes('remo al mentón')||n.includes('remo al menton')) return 'upright_row';
+  if(n.includes('zancadas en smith')) return 'smith_lunge';
+  if(n.includes('plancha')) return 'plank';
+  if(n.includes('abdominal')||n.includes('abdominales en cable')) return 'ab_cable';
+  return 'def';
+}
+
+const openArt=new Set();
+function toggleArt(id){openArt.has(id)?openArt.delete(id):openArt.add(id);renderExercises();}
+
+// PLAN
+const PLAN={weeks:[
+{name:"Base",tag:"Semana 1",desc:"Establecé los pesos de partida. Todos los ejercicios son nuevos — empezá moderado y dejá 2-3 reps en reserva.",days:[
+{name:"Empuje",focus:"Pecho · Hombros · Tríceps",exercises:[
+{id:"c2w1d1e1",name:"Press con mancuernas en banco plano",sets:4,reps:"6-8"},
+{id:"c2w1d1e2",name:"Press inclinado con mancuernas",sets:3,reps:"8-10"},
+{id:"c2w1d1e3",name:"Cable cruce de polea baja hacia arriba",sets:3,reps:"12-15"},
+{id:"c2w1d1e4",name:"Press Arnold sentado",sets:3,reps:"8-10"},
+{id:"c2w1d1e5",name:"Elevaciones laterales en cable",sets:4,reps:"12-15"},
+{id:"c2w1d1e6",name:"Extensión de tríceps sobre cabeza con cuerda",sets:3,reps:"10-12"}]},
+{name:"Tirón",focus:"Espalda · Bíceps",exercises:[
+{id:"c2w1d2e1",name:"Jalón agarre supino con barra",sets:4,reps:"6-10"},
+{id:"c2w1d2e2",name:"Remo en banco inclinado con mancuernas",sets:4,reps:"8-10"},
+{id:"c2w1d2e3",name:"Remo en polea baja a una mano",sets:3,reps:"10-12"},
+{id:"c2w1d2e4",name:"Pullover en polea alta",sets:3,reps:"10-12"},
+{id:"c2w1d2e5",name:"Curl en cable con cuerda",sets:3,reps:"10-12"},
+{id:"c2w1d2e6",name:"Curl inclinado con mancuernas",sets:3,reps:"10-12"}]},
+{name:"Piernas",focus:"Cuádriceps · Isquios · Glúteos",exercises:[
+{id:"c2w1d3e1",name:"Sentadilla en Smith con pies adelantados",sets:4,reps:"6-8"},
+{id:"c2w1d3e2",name:"Peso muerto rumano a una pierna con mancuerna",sets:4,reps:"8-10"},
+{id:"c2w1d3e3",name:"Prensa con un solo pie",sets:3,reps:"10-12"},
+{id:"c2w1d3e4",name:"Curl femoral sentado",sets:3,reps:"10-12"},
+{id:"c2w1d3e5",name:"Sentadilla búlgara en Smith",sets:3,reps:"10 c/pierna"},
+{id:"c2w1d3e6",name:"Hip thrust",sets:4,reps:"8-10"},
+{id:"c2w1d3e7",name:"Elevación de gemelos",sets:4,reps:"12-15"}]},
+{name:"Full Body",focus:"Glúteos · Hombros · Core",exercises:[
+{id:"c2w1d4e1",name:"Máquina de abductores",sets:4,reps:"15-20"},
+{id:"c2w1d4e2",name:"Press inclinado con mancuernas",sets:3,reps:"8-10"},
+{id:"c2w1d4e3",name:"Remo al mentón en cable",sets:3,reps:"10-12"},
+{id:"c2w1d4e4",name:"Zancadas en Smith machine",sets:3,reps:"10 c/pierna"},
+{id:"c2w1d4e5",name:"Face pulls",sets:4,reps:"15"},
+{id:"c2w1d4e6",name:"Plancha",sets:3,reps:"45-60s"}]},
+{name:"Piernas+",focus:"Glúteos · Isquios — Opcional",optional:true,exercises:[
+{id:"c2w1d5e1",name:"Peso muerto rumano",sets:4,reps:"8-10"},
+{id:"c2w1d5e2",name:"Hip thrust en Smith",sets:4,reps:"8-10"},
+{id:"c2w1d5e3",name:"Prensa con pies altos",sets:3,reps:"10-12"},
+{id:"c2w1d5e4",name:"Curl femoral sentado",sets:3,reps:"10-15"},
+{id:"c2w1d5e5",name:"Zancadas en Smith machine",sets:3,reps:"10 c/pierna"},
+{id:"c2w1d5e6",name:"Elevación de gemelos",sets:4,reps:"12-20"},
+{id:"c2w1d5e7",name:"Abdominales en cable",sets:3,reps:"12-15"}]}]},
+{name:"Intensidad",tag:"Semana 2",desc:"Subí peso, bajá reps. Calentá bien. Pausa de 1 segundo en el pico de contracción de cada rep.",days:[
+{name:"Empuje",focus:"Pecho · Hombros · Tríceps",exercises:[
+{id:"c2w2d1e1",name:"Press con mancuernas en banco plano",sets:4,reps:"4-6"},
+{id:"c2w2d1e2",name:"Press inclinado con mancuernas",sets:3,reps:"6-8"},
+{id:"c2w2d1e3",name:"Cable cruce de polea baja hacia arriba",sets:3,reps:"10-12"},
+{id:"c2w2d1e4",name:"Press Arnold sentado",sets:4,reps:"6-8"},
+{id:"c2w2d1e5",name:"Elevaciones laterales en cable",sets:4,reps:"10-12"},
+{id:"c2w2d1e6",name:"Extensión de tríceps sobre cabeza con cuerda",sets:4,reps:"8-10"}]},
+{name:"Tirón",focus:"Espalda · Bíceps",exercises:[
+{id:"c2w2d2e1",name:"Jalón agarre supino con barra",sets:4,reps:"5-7"},
+{id:"c2w2d2e2",name:"Remo en banco inclinado con mancuernas",sets:4,reps:"6-8"},
+{id:"c2w2d2e3",name:"Remo en polea baja a una mano",sets:3,reps:"8-10"},
+{id:"c2w2d2e4",name:"Pullover en polea alta",sets:3,reps:"8-10"},
+{id:"c2w2d2e5",name:"Curl en cable con cuerda",sets:4,reps:"8-10"},
+{id:"c2w2d2e6",name:"Curl inclinado con mancuernas",sets:3,reps:"8-10"}]},
+{name:"Piernas",focus:"Cuádriceps · Isquios · Glúteos",exercises:[
+{id:"c2w2d3e1",name:"Sentadilla en Smith con pies adelantados",sets:4,reps:"4-6"},
+{id:"c2w2d3e2",name:"Peso muerto rumano a una pierna con mancuerna",sets:4,reps:"6-8"},
+{id:"c2w2d3e3",name:"Prensa con un solo pie",sets:3,reps:"8-10"},
+{id:"c2w2d3e4",name:"Curl femoral sentado",sets:3,reps:"8-10"},
+{id:"c2w2d3e5",name:"Sentadilla búlgara en Smith",sets:3,reps:"8 c/pierna"},
+{id:"c2w2d3e6",name:"Hip thrust",sets:4,reps:"6-8"},
+{id:"c2w2d3e7",name:"Elevación de gemelos",sets:4,reps:"10-12"}]},
+{name:"Full Body",focus:"Glúteos · Hombros · Core",exercises:[
+{id:"c2w2d4e1",name:"Máquina de abductores",sets:4,reps:"12-15"},
+{id:"c2w2d4e2",name:"Press inclinado con mancuernas",sets:3,reps:"6-8"},
+{id:"c2w2d4e3",name:"Remo al mentón en cable",sets:3,reps:"8-10"},
+{id:"c2w2d4e4",name:"Zancadas en Smith machine",sets:3,reps:"8 c/pierna"},
+{id:"c2w2d4e5",name:"Face pulls",sets:4,reps:"12-15"},
+{id:"c2w2d4e6",name:"Plancha",sets:3,reps:"60s"}]},
+{name:"Piernas+",focus:"Glúteos · Isquios — Opcional",optional:true,exercises:[
+{id:"c2w2d5e1",name:"Peso muerto rumano",sets:4,reps:"6-8"},
+{id:"c2w2d5e2",name:"Hip thrust en Smith",sets:4,reps:"6-8"},
+{id:"c2w2d5e3",name:"Prensa con pies altos",sets:3,reps:"8-10"},
+{id:"c2w2d5e4",name:"Curl femoral sentado",sets:3,reps:"8-10"},
+{id:"c2w2d5e5",name:"Zancadas en Smith machine",sets:3,reps:"8 c/pierna"},
+{id:"c2w2d5e6",name:"Elevación de gemelos",sets:4,reps:"10-12"},
+{id:"c2w2d5e7",name:"Abdominales en cable",sets:3,reps:"10-12"}]}]},
+{name:"Volumen",tag:"Semana 3",desc:"Más reps y series. Bajá el peso vs semana 2. Buscás bombeo total y fatiga acumulada.",days:[
+{name:"Empuje",focus:"Pecho · Hombros · Tríceps",exercises:[
+{id:"c2w3d1e1",name:"Press con mancuernas en banco plano",sets:4,reps:"10-12"},
+{id:"c2w3d1e2",name:"Press inclinado con mancuernas",sets:4,reps:"10-12"},
+{id:"c2w3d1e3",name:"Cable cruce de polea baja hacia arriba",sets:4,reps:"12-15"},
+{id:"c2w3d1e4",name:"Press Arnold sentado",sets:4,reps:"10-12"},
+{id:"c2w3d1e5",name:"Elevaciones laterales en cable",sets:5,reps:"15"},
+{id:"c2w3d1e6",name:"Extensión de tríceps sobre cabeza con cuerda",sets:4,reps:"12-15"}]},
+{name:"Tirón",focus:"Espalda · Bíceps",exercises:[
+{id:"c2w3d2e1",name:"Jalón agarre supino con barra",sets:4,reps:"10-12"},
+{id:"c2w3d2e2",name:"Remo en banco inclinado con mancuernas",sets:4,reps:"10-12"},
+{id:"c2w3d2e3",name:"Remo en polea baja a una mano",sets:4,reps:"12-15"},
+{id:"c2w3d2e4",name:"Pullover en polea alta",sets:4,reps:"12-15"},
+{id:"c2w3d2e5",name:"Curl en cable con cuerda",sets:4,reps:"12-15"},
+{id:"c2w3d2e6",name:"Curl inclinado con mancuernas",sets:4,reps:"12-15"}]},
+{name:"Piernas",focus:"Cuádriceps · Isquios · Glúteos",exercises:[
+{id:"c2w3d3e1",name:"Sentadilla en Smith con pies adelantados",sets:4,reps:"10-12"},
+{id:"c2w3d3e2",name:"Peso muerto rumano a una pierna con mancuerna",sets:4,reps:"10-12"},
+{id:"c2w3d3e3",name:"Prensa con un solo pie",sets:4,reps:"12 c/pierna"},
+{id:"c2w3d3e4",name:"Curl femoral sentado",sets:4,reps:"12-15"},
+{id:"c2w3d3e5",name:"Sentadilla búlgara en Smith",sets:4,reps:"12 c/pierna"},
+{id:"c2w3d3e6",name:"Hip thrust",sets:4,reps:"12-15"},
+{id:"c2w3d3e7",name:"Elevación de gemelos",sets:5,reps:"15-20"}]},
+{name:"Full Body",focus:"Glúteos · Hombros · Core",exercises:[
+{id:"c2w3d4e1",name:"Máquina de abductores",sets:5,reps:"20"},
+{id:"c2w3d4e2",name:"Press inclinado con mancuernas",sets:4,reps:"12-15"},
+{id:"c2w3d4e3",name:"Remo al mentón en cable",sets:4,reps:"12-15"},
+{id:"c2w3d4e4",name:"Zancadas en Smith machine",sets:4,reps:"12 c/pierna"},
+{id:"c2w3d4e5",name:"Face pulls",sets:5,reps:"20"},
+{id:"c2w3d4e6",name:"Plancha",sets:3,reps:"60s"}]},
+{name:"Piernas+",focus:"Glúteos · Isquios — Opcional",optional:true,exercises:[
+{id:"c2w3d5e1",name:"Peso muerto rumano",sets:4,reps:"10-12"},
+{id:"c2w3d5e2",name:"Hip thrust en Smith",sets:4,reps:"12-15"},
+{id:"c2w3d5e3",name:"Prensa con pies altos",sets:4,reps:"12 c/pierna"},
+{id:"c2w3d5e4",name:"Curl femoral sentado",sets:4,reps:"12-15"},
+{id:"c2w3d5e5",name:"Zancadas en Smith machine",sets:4,reps:"12 c/pierna"},
+{id:"c2w3d5e6",name:"Elevación de gemelos",sets:5,reps:"15-20"},
+{id:"c2w3d5e7",name:"Abdominales en cable",sets:4,reps:"15"}]}]},
+{name:"Deload",tag:"Semana 4",desc:"70% del peso de semana 2, menos series. No saltees esta semana — el cuerpo asimila el trabajo y volvés más fuerte.",days:[
+{name:"Empuje",focus:"Recuperación · Técnica",exercises:[
+{id:"c2w4d1e1",name:"Press con mancuernas en banco plano",sets:3,reps:"6"},
+{id:"c2w4d1e2",name:"Press inclinado con mancuernas",sets:2,reps:"8"},
+{id:"c2w4d1e3",name:"Cable cruce de polea baja hacia arriba",sets:2,reps:"12"},
+{id:"c2w4d1e4",name:"Press Arnold sentado",sets:2,reps:"8"},
+{id:"c2w4d1e5",name:"Elevaciones laterales en cable",sets:3,reps:"12"},
+{id:"c2w4d1e6",name:"Extensión de tríceps sobre cabeza con cuerda",sets:2,reps:"10"}]},
+{name:"Tirón",focus:"Recuperación · Técnica",exercises:[
+{id:"c2w4d2e1",name:"Jalón agarre supino con barra",sets:3,reps:"8"},
+{id:"c2w4d2e2",name:"Remo en banco inclinado con mancuernas",sets:2,reps:"10"},
+{id:"c2w4d2e3",name:"Remo en polea baja a una mano",sets:2,reps:"10"},
+{id:"c2w4d2e4",name:"Pullover en polea alta",sets:2,reps:"10"},
+{id:"c2w4d2e5",name:"Curl en cable con cuerda",sets:2,reps:"10"},
+{id:"c2w4d2e6",name:"Curl inclinado con mancuernas",sets:2,reps:"10"}]},
+{name:"Piernas",focus:"Recuperación · Técnica",exercises:[
+{id:"c2w4d3e1",name:"Sentadilla en Smith con pies adelantados",sets:3,reps:"6"},
+{id:"c2w4d3e2",name:"Peso muerto rumano a una pierna con mancuerna",sets:3,reps:"8"},
+{id:"c2w4d3e3",name:"Prensa con un solo pie",sets:2,reps:"10"},
+{id:"c2w4d3e4",name:"Curl femoral sentado",sets:2,reps:"10"},
+{id:"c2w4d3e5",name:"Hip thrust",sets:3,reps:"8"},
+{id:"c2w4d3e6",name:"Elevación de gemelos",sets:3,reps:"12"}]},
+{name:"Full Body",focus:"Recuperación · Movilidad",exercises:[
+{id:"c2w4d4e1",name:"Máquina de abductores",sets:3,reps:"15"},
+{id:"c2w4d4e2",name:"Press inclinado con mancuernas",sets:2,reps:"8"},
+{id:"c2w4d4e3",name:"Remo al mentón en cable",sets:2,reps:"10"},
+{id:"c2w4d4e4",name:"Zancadas en Smith machine",sets:2,reps:"8 c/pierna"},
+{id:"c2w4d4e5",name:"Face pulls",sets:3,reps:"15"},
+{id:"c2w4d4e6",name:"Plancha",sets:2,reps:"45s"}]},
+{name:"Piernas+",focus:"Glúteos · Isquios — Opcional",optional:true,exercises:[
+{id:"c2w4d5e1",name:"Peso muerto rumano",sets:3,reps:"8"},
+{id:"c2w4d5e2",name:"Hip thrust en Smith",sets:3,reps:"8"},
+{id:"c2w4d5e3",name:"Prensa con pies altos",sets:2,reps:"10"},
+{id:"c2w4d5e4",name:"Curl femoral sentado",sets:2,reps:"10"},
+{id:"c2w4d5e5",name:"Elevación de gemelos",sets:3,reps:"12"},
+{id:"c2w4d5e6",name:"Abdominales en cable",sets:2,reps:"12"}]}]}
+]};
+
+// STATE
+let state={currentWeek:0,currentDay:0,data:{},custom:{}};
+const SK='recomp-c2-v1';
+async function loadState(){try{const raw=localStorage.getItem(SK);if(raw){const s=JSON.parse(raw);state.data=s.data||{};state.custom=s.custom||{};state.currentWeek=s.currentWeek||0;state.currentDay=s.currentDay||0;}}catch(e){}}
+async function saveState(){try{localStorage.setItem(SK,JSON.stringify({data:state.data,custom:state.custom,currentWeek:state.currentWeek,currentDay:state.currentDay}));}catch(e){}}
+function exData(id,n){if(!state.data[id])state.data[id]={sets:Array(n).fill(null).map(()=>({weight:'',reps:'',done:false}))};while(state.data[id].sets.length<n)state.data[id].sets.push({weight:'',reps:'',done:false});return state.data[id];}
+function ck(){return `w${state.currentWeek}d${state.currentDay}`;}
+function getCustom(){return state.custom[ck()]||[];}
+function lastWeight(name){for(let w=state.currentWeek-1;w>=0;w--){for(const day of PLAN.weeks[w].days){for(const ex of day.exercises){if(ex.name===name){const d=state.data[ex.id];if(d){const done=d.sets.filter(s=>s.done&&s.weight);if(done.length>0){const max=Math.max(...done.map(s=>parseFloat(s.weight)||0));const r=done.find(s=>parseFloat(s.weight)===max)?.reps;return `${max}kg x ${r} (s${w+1})`;}}}}}}return null;}
+function dayDone(wi,di){const day=PLAN.weeks[wi].days[di];return day.exercises.every(ex=>{const d=state.data[ex.id];return d&&d.sets.slice(0,ex.sets).every(s=>s.done);});}
+
+// RENDER
+function renderAll(){rWeeks();rWeekInfo();rDayTabs();rDayHdr();renderExercises();}
+function rWeeks(){document.getElementById('weekSelector').innerHTML=PLAN.weeks.map((w,i)=>`<button class="week-btn ${i===state.currentWeek?'active':''}" onclick="selWeek(${i})"><span class="lbl">SEM ${i+1}</span>${w.name.toUpperCase()}</button>`).join('');}
+function rWeekInfo(){const w=PLAN.weeks[state.currentWeek];document.getElementById('weekInfo').innerHTML=`<div class="wi-row"><span class="wi-tag">${w.tag}</span><span class="wi-title">${w.name}</span></div><div class="wi-desc">${w.desc}</div>`;}
+function rDayTabs(){const w=PLAN.weeks[state.currentWeek];document.getElementById('dayTabs').innerHTML=w.days.map((d,i)=>`<button class="day-tab ${d.optional?'opt-tab':''} ${i===state.currentDay?'active':''} ${dayDone(state.currentWeek,i)?'completed':''}" onclick="selDay(${i})"><span class="dn">D${i+1}</span>${d.name.toUpperCase()}<span class="dd"></span></button>`).join('');}
+function rDayHdr(){const d=PLAN.weeks[state.currentWeek].days[state.currentDay];document.getElementById('dayHeader').innerHTML=`<div class="day-title">${d.name.toUpperCase()}</div><div class="day-focus">${d.focus}</div>${d.optional?'<span class="opt-badge">OPCIONAL — hacelo si tenés energía</span>':''}`;}
+
+function renderExercises(){
+  const d=PLAN.weeks[state.currentWeek].days[state.currentDay];
+  const cx=getCustom();
+  const all=[...d.exercises,...cx.map((c,i)=>({id:`cx_${ck()}_${i}`,name:c.name,sets:c.sets,reps:c.reps,isCustom:true,customIdx:i}))];
+  document.getElementById('exercises').innerHTML=all.map(ex=>{
+    const data=exData(ex.id,ex.sets);
+    const dc=data.sets.slice(0,ex.sets).filter(s=>s.done).length;
+    const done=dc===ex.sets;
+    const lw=ex.isCustom?null:lastWeight(ex.name);
+    const ak=getArtKey(ex.name);
+    const svg=ART[ak]||ART.def;
+    const ao=openArt.has(ex.id);
+    return `<div class="exercise ${done?'all-done':''} ${ex.isCustom?'custom-ex':''}">
+      <div class="ex-hdr">
+        <div style="flex:1">
+          <div class="ex-name">${ex.isCustom?'✦ ':''}${ex.name}</div>
+          <div class="ex-meta">${ex.sets} × ${ex.reps} · descanso 1min</div>
+          ${lw?`<div class="ex-meta" style="color:var(--accent);margin-top:2px">↑ último: ${lw}</div>`:''}
+          <div class="ex-btns">
+            <a class="vbtn" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como hacer '+ex.name+' tecnica')}" target="_blank" rel="noopener">▶ VIDEO</a>
+            <button class="atbtn ${ao?'open':''}" onclick="toggleArt('${ex.id}')">◈ ${ao?'OCULTAR':'TÉCNICA'}</button>
+            ${ex.isCustom?`<button class="delbtn" onclick="delCustom(${ex.customIdx})">✕ QUITAR</button>`:''}
+          </div>
+        </div>
+        <div class="ex-prog ${done?'done':''}">${dc}/${ex.sets}</div>
+      </div>
+      <div class="art-c ${ao?'open':''}"><div class="art-f">${svg}</div></div>
+      <div class="sets">${Array.from({length:ex.sets},(_,i)=>{const s=data.sets[i]||{weight:'',reps:'',done:false};return `<div class="set-row"><div class="snum">${i+1}</div><div class="siw"><label>KG</label><input type="number" inputmode="decimal" class="si" placeholder="—" value="${s.weight}" onchange="updSet('${ex.id}',${i},'weight',this.value)"></div><div class="siw"><label>REPS</label><input type="number" inputmode="numeric" class="si" placeholder="—" value="${s.reps}" onchange="updSet('${ex.id}',${i},'reps',this.value)"></div><button class="ck ${s.done?'checked':''}" onclick="togSet('${ex.id}',${i})">${s.done?'✓':'○'}</button></div>`;}).join('')}</div>
+    </div>`;
+  }).join('')+`<button class="add-ex-btn" onclick="openAdd()">+ AGREGAR EJERCICIO AL DÍA</button>`;
+}
+
+// ACTIONS
+async function selWeek(i){state.currentWeek=i;state.currentDay=0;await saveState();renderAll();}
+async function selDay(i){state.currentDay=i;await saveState();renderAll();}
+async function updSet(id,si,field,val){
+  const d=PLAN.weeks[state.currentWeek].days[state.currentDay];
+  const cx=getCustom().map((c,i)=>({id:`cx_${ck()}_${i}`,sets:c.sets}));
+  const ex=[...d.exercises,...cx].find(e=>e.id===id);
+  if(!ex)return;
+  exData(id,ex.sets).sets[si][field]=val;
+  await saveState();
+}
+async function togSet(id,si){
+  const d=PLAN.weeks[state.currentWeek].days[state.currentDay];
+  const cx=getCustom().map((c,i)=>({id:`cx_${ck()}_${i}`,sets:c.sets}));
+  const ex=[...d.exercises,...cx].find(e=>e.id===id);
+  if(!ex)return;
+  const data=exData(id,ex.sets);
+  data.sets[si].done=!data.sets[si].done;
+  if(data.sets[si].done){if(navigator.vibrate)navigator.vibrate(40);startRest();}
+  await saveState();renderExercises();rDayTabs();
+}
+function openAdd(){
+  document.getElementById('mc').innerHTML=`<div class="mt">AGREGAR EJERCICIO</div>
+    <div class="fg"><label class="fl">Nombre</label><input type="text" id="cname" class="fi" placeholder="Ej: Curl en polea baja"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Series</label><input type="number" id="csets" class="fi" value="3" min="1" max="8"></div>
+      <div class="fg"><label class="fl">Reps</label><input type="text" id="creps" class="fi" value="10-12"></div>
+    </div>
+    <div class="mdesc">Se agrega solo a este día. Podés quitarlo con ✕.</div>
+    <div class="mact"><button class="mbtn" onclick="closeM()">CANCELAR</button><button class="mbtn primary" onclick="addCustom()">AGREGAR</button></div>`;
+  document.getElementById('modal').classList.add('visible');
+  setTimeout(()=>document.getElementById('cname').focus(),300);
+}
+async function addCustom(){
+  const name=document.getElementById('cname').value.trim();
+  const sets=parseInt(document.getElementById('csets').value)||3;
+  const reps=document.getElementById('creps').value.trim()||'10-12';
+  if(!name){document.getElementById('cname').style.borderColor='#ef4444';return;}
+  const k=ck();
+  if(!state.custom[k])state.custom[k]=[];
+  state.custom[k].push({name,sets,reps});
+  await saveState();closeM();renderExercises();
+}
+async function delCustom(idx){
+  const k=ck();
+  if(state.custom[k]){state.custom[k].splice(idx,1);await saveState();renderExercises();}
+}
+
+// REST TIMER
+let ri=null,rr=0;
+function startRest(){rr=60;updR();document.getElementById('restTimer').classList.add('visible');if(ri)clearInterval(ri);ri=setInterval(()=>{rr--;updR();if(rr<=0){cancelRest();if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000);}
+function updR(){const m=Math.floor(rr/60),s=rr%60;document.getElementById('restTime').textContent=`${m}:${s.toString().padStart(2,'0')}`;}
+function cancelRest(){if(ri)clearInterval(ri);ri=null;document.getElementById('restTimer').classList.remove('visible');}
+
+// MODALS
+function showInfo(){document.getElementById('mc').innerHTML=`<div class="mt">CÓMO USAR</div><div class="mdesc"><strong style="color:#fff">Ciclo 2 — Ejercicios nuevos</strong><br>Todos los movimientos son distintos al ciclo 1.<br><br><strong style="color:#fff">Día 5 opcional</strong><br>Piernas+ aparece en gris. Hacelo si tenés energía; si no, los 4 días obligatorios son suficientes.<br><br><strong style="color:#fff">Agregar ejercicio</strong><br>Tocá el botón al final del día para agregar cualquier movimiento extra. Queda guardado en ese día y semana, y podés quitarlo con ✕.<br><br><strong style="color:#fff">Técnica</strong><br>◈ TÉCNICA despliega la ilustración. ▶ VIDEO abre YouTube.<br><br><strong style="color:#fff">Timer</strong><br>Al tildar una serie arranca 1 min de descanso. Tocá el timer para cancelarlo.</div><div class="mact"><button class="mbtn primary" onclick="closeM()">ENTENDIDO</button></div>`;document.getElementById('modal').classList.add('visible');}
+function showProgress(){
+  const map=new Map();
+  for(let w=0;w<PLAN.weeks.length;w++){for(const day of PLAN.weeks[w].days){for(const ex of day.exercises){const d=state.data[ex.id];if(d){const done=d.sets.filter(s=>s.done&&s.weight);if(done.length>0){const max=Math.max(...done.map(s=>parseFloat(s.weight)||0));if(!map.has(ex.name))map.set(ex.name,[]);map.get(ex.name).push({week:w+1,weight:max});}}}}}
+  let h=`<div class="mt">PROGRESO</div>`;
+  if(map.size===0){h+=`<div class="mdesc">Todavía no registraste pesos.</div>`;}
+  else{for(const[name,recs] of map){h+=`<div style="margin-bottom:14px"><div style="font-weight:600;font-size:13px;margin-bottom:4px;color:#fff">${name}</div>`;recs.forEach(r=>{h+=`<div class="hr-row"><span class="hr-w">Semana ${r.week}</span><span class="hr-v">${r.weight} kg</span></div>`;});h+=`</div>`;}}
+  h+=`<div class="mact"><button class="mbtn primary" onclick="closeM()">CERRAR</button></div>`;
+  document.getElementById('mc').innerHTML=h;document.getElementById('modal').classList.add('visible');
+}
+function confirmReset(){document.getElementById('mc').innerHTML=`<div class="mt">RESETEAR TODO?</div><div class="mdesc">Borra pesos, reps, ejercicios personalizados y marcas. No se puede deshacer.</div><div class="mact"><button class="mbtn" onclick="closeM()">CANCELAR</button><button class="mbtn danger" onclick="resetAll()">BORRAR TODO</button></div>`;document.getElementById('modal').classList.add('visible');}
+async function resetAll(){state={currentWeek:0,currentDay:0,data:{},custom:{}};await saveState();closeM();renderAll();}
+function closeM(){document.getElementById('modal').classList.remove('visible');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM();});
+
+// INIT
+function setDate(){const d=new Date(),days=['DOM','LUN','MAR','MIE','JUE','VIE','SAB'],months=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];document.getElementById('dateLabel').textContent=`${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;}
+(async()=>{setDate();await loadState();renderAll();})();
+</script>
+</body>
+</html>
